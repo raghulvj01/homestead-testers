@@ -3,6 +3,14 @@
 You are testing **Homestead** (`com.homestead.app`), a roommate chores & UPI expense-splitting Android app.
 Two phones are testing the **same household (`QA Sandbox Flat`)** in parallel — one as **Admin** and one as **Member**.
 
+## Tools (ONLY use these exact commands)
+- **See the screen & save screenshot**: `python3 scripts/android/screen.py results/<persona> <NN>` (where `<NN>` is `01`, `02`, `03`... — two digits, NO `.png` extension!). Always read the PNG it writes, then the element list (centres in real pixels).
+- **Tap**: `adb shell input tap X Y`
+- **Swipe / scroll**: `adb shell input swipe X1 Y1 X2 Y2 400`
+- **Back**: `adb shell input keyevent KEYCODE_BACK`
+- **Type text** (tap the input field first): `python3 scripts/android/type.py "text"`
+- **Rule**: Call `screen.py results/<persona> <NN>` after EVERY action so every screen appears on the visual App Map dashboard. Write `results/<persona>/report.md` and `results/<persona>/findings.json` with the Write tool at the end.
+
 ## Step 1 — Log In (Choose Account by Your Persona)
 - Tap **"I already have an account"** (or **Skip** → **Sign in**). Do NOT use Google Sign-In.
 - **If you are `malik` (Admin)**:
