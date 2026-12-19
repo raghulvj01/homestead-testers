@@ -1,40 +1,61 @@
-# Homestead Android Logged-In QA Brief
+# Homestead Full-Fledged Multi-User Functional E2E QA Brief
 
-You are testing **Homestead** (`com.homestead.app`), a roommate chores and UPI bill-splitting Android app.
+You are testing **Homestead** (`com.homestead.app`), a roommate chores & UPI expense-splitting Android app.
+Two phones are testing the **same household (`QA Sandbox Flat`)** in parallel — one as **Admin** and one as **Member**.
 
-## Step 1 — Log In to the Dedicated QA Sandbox Account
-- On the Onboarding screen, tap **"I already have an account"** (or tap **Skip** → **Sign in**).
-- Sign in using Email & Password (do NOT use Google Sign-In on the emulator):
-  - **Email**: `qa.sandbox@homestead.test`
-  - **Password**: `__QA_TEST_PASSWORD__`
+## Step 1 — Log In (Choose Account by Your Persona)
+- Tap **"I already have an account"** (or **Skip** → **Sign in**). Do NOT use Google Sign-In.
+- **If you are `malik` (Admin)**:
+  - Email: `qa.sandbox@homestead.test`
+  - Password: `__QA_TEST_PASSWORD__`
+- **If you are `mehmet` (Regular Member — Aarav)**:
+  - Email: `aarav.qa@homestead.test`
+  - Password: `__QA_TEST_PASSWORD__`
 - Tap **Sign in** and wait for the **Home** screen (`QA Sandbox Flat`) to load.
 
-## Step 2 — Test All 5 Logged-In Tabs
-1. **Home Tab**:
-   - Inspect today's chores, net ₹ balance, and activity feed.
-   - Pull down to refresh and verify data stays clean.
-   - Tap a chore card (e.g., *Clean kitchen sink*) to open its detail modal and inspect layout/buttons.
-2. **Chores / Tasks Tab**:
-   - Tap the **Tasks** tab in the bottom bar.
-   - Switch across **All**, **Mine**, and **7 Days** filters — verify there is **no crash, freeze, or blank screen**.
-   - Inspect the task list and rotation order.
-3. **Expenses Tab**:
-   - Tap the **Expenses** tab in the bottom bar.
-   - Inspect balances, recent expenses (*Milk and Bread*, *Wi-Fi Bill*), and **Essentials / Shopping List** (*Dish soap*).
-   - Tick/toggle *Dish soap* and verify it updates immediately.
-   - Open **Add Expense** modal, verify inputs and keyboard behavior, then close it.
-4. **Household Tab**:
-   - Tap the **Household** tab in the bottom bar.
-   - Inspect members, **Polls** (*Friday dinner?*), **Rent Ledger** (₹24,000), **House Rules**, and **Maintenance**.
-   - Vote on an option in *Friday dinner?* and verify the vote count updates immediately.
-   - Pull down to refresh and verify polls remain visible and no fake/phantom away requests appear.
-5. **Profile Tab**:
-   - Tap the **Profile** tab in the bottom bar.
-   - Toggle **Dark Mode** on and off and check text readability and contrast.
-   - Tap an upcoming **Away date** chip and verify the confirmation dialog appears (tap **Cancel** so you don't spam requests).
+## Step 2 — Full Functional E2E Flows
+
+### A. Chores Lifecycle (Create, Filter, Complete, Rotate, Swap)
+1. Open the **Tasks** tab.
+2. **Create a new chore**:
+   - Tap the **+** / **Add Chore** button.
+   - If Admin (`malik`): create **"Sweep balcony"** (Daily, effort 2).
+   - If Member (`mehmet`): create **"Water plants"** (Weekly, effort 1).
+   - Save and verify the new chore appears in the task list immediately.
+3. **Test filters**: Switch between **All**, **Mine**, and **7 Days** — verify no crash, freeze, or blank list.
+4. **Complete a chore**:
+   - Tap a chore assigned to you (*Clean kitchen sink* for Admin, *Take out trash bins* for Member) and mark it **Done / Complete**.
+   - Verify the chore completes cleanly, turn rotates to the next roommate, and no error occurs.
+5. **Chore Swap Request ("Cover for me?")**:
+   - Open another chore assigned to you (or the one you just created) and test **Request swap / Cover for me** if available.
+
+### B. Expenses, Balances & Essentials Shopping List
+1. Open the **Expenses** tab.
+2. **Add a new expense**:
+   - Tap **Add Expense**.
+   - If Admin (`malik`): Title **"Dinner Pizza"**, Amount **300**, Equal split across all flatmates.
+   - If Member (`mehmet`): Title **"Coffee & Snacks"**, Amount **180**, Equal split across all flatmates.
+   - Save and verify the expense appears in the list and net ₹ balances update immediately.
+3. **Essentials / Shopping List**:
+   - Add a new item (**"Paper towels"** for Admin, **"Eggs"** for Member).
+   - Tick/check off **"Dish soap"** and verify it updates immediately without lag.
+
+### C. Household Hub & Cross-User Sync (Polls, Rules, Maintenance, Rent, Away)
+1. Open the **Household** tab.
+2. **Polls**:
+   - Vote on the existing **"Friday dinner?"** poll and verify the vote count updates immediately.
+   - If Admin (`malik`): Create a new poll (**"Weekend cleaning?"** with options **"Saturday, Sunday"**) and verify it appears immediately.
+   - Pull down to refresh and check if the other user's poll/votes are visible cleanly.
+3. **House Rules & Maintenance**:
+   - If Admin (`malik`): Add a **House Rule** (**"Lock balcony door at night"**) and mark your current month **Rent** as paid.
+   - If Member (`mehmet`): Report a **Maintenance ticket** (**"Kitchen tap dripping"**).
+4. **Away Request Workflow (Member → Admin Approval)**:
+   - **If Member (`mehmet`)**: Go to **Profile** → tap an upcoming **Away date** chip (e.g., 2 days from today) → verify the confirmation dialog appears → tap **Send request** → verify the chip shows pending (`Req`).
+   - **If Admin (`malik`)**: Pull down to refresh on **Household** → if a pending away request from Aarav appears, tap **Approve** (or **Decline**) and verify it disappears immediately with no phantom/duplicate cards remaining.
+
+### D. Profile & Dark Mode
+1. Open **Profile**, toggle **Dark Mode** on and off, and verify contrast and readability.
 
 ## What to Report
-- Any crash, freeze, blank screen, or unhandled error.
-- Clipped, overlapping, or unreadable text (especially at 1.3× font scale or in Dark Mode).
-- Unresponsive buttons, slow/stuck updates, or keyboard covering inputs/save buttons.
-- Write your final report to `report.md` and `findings.json` with numbered screenshots for every issue found.
+- Report every functional bug, crash, broken flow, slow/stuck sync, missing cross-user update, or layout/dark-mode issue with clear reproduction steps and numbered screenshots in `report.md` and `findings.json`.
+- Also clearly summarize every flow that **passed** so we know full functional coverage.
