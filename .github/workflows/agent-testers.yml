@@ -337,6 +337,22 @@ jobs:
           sudo iptables -I OUTPUT -m owner --gid-owner noinet ! -o lo -j REJECT
           sudo ip6tables -I OUTPUT -m owner --gid-owner noinet ! -o lo -j REJECT
 
+      - name: Inject private test account credentials into brief
+        if: secrets.QA_TEST_PASSWORD != ''
+        env:
+          QA_TEST_PASSWORD: ${{ secrets.QA_TEST_PASSWORD }}
+          BRIEF_FILE: ${{ inputs.brief }}
+        run: |
+          python3 -c '
+          import os
+          p = os.environ["BRIEF_FILE"]
+          pw = os.environ["QA_TEST_PASSWORD"]
+          if os.path.isfile(p):
+              txt = open(p).read()
+              if "__QA_TEST_PASSWORD__" in txt:
+                  open(p, "w").write(txt.replace("__QA_TEST_PASSWORD__", pw))
+          '
+
       - name: Emulator + agent
         uses: reactivecircus/android-emulator-runner@v2
         env:
